@@ -1,0 +1,15 @@
+# CreatorConnect — Risk Register (Phase 0)
+
+| ID | Risk | Category | Likelihood | Impact | Mitigation Strategy | Verification Phase |
+|---|---|---|---|---|---|---|
+| `R-01` | **Scope creep delays MVP launch** | Product | High | High | Protect P0 scope rigorously; defer P1/P2 items following the agreed cut order; reject non-goals (payments, chat, OAuth, LLMs) | Ongoing (all phases) |
+| `R-02` | **Race condition overbooks role slots** | Concurrency | Medium | High | Execute application/invitation acceptance in a single DB transaction using row-level locking on `project_roles` plus DB check constraints (`filled_count <= slots`) and unique `(project_id, user_id)` membership | Phase 3, Phase 8, Phase 14 |
+| `R-03` | **Unauthorized workspace access / IDOR** | Security | Medium | Critical | Enforce server-side membership checks on every workspace endpoint; return `404` for private/draft resources to avoid existence leaks; test full authorization matrix | Phase 4, Phase 9, Phase 14, Phase 15 |
+| `R-04` | **Weak visual polish ("college assignment" look)** | UX / Design | Medium | High | Build the Section 2.0 Runwell-style design system, component gallery, and seeded realistic dataset in Phase 2 before product pages | Phase 2, Phase 12, Phase 13 |
+| `R-05` | **Frontend/backend contract drift** | Engineering | Medium | Medium | Enforce `snake_case`, shared error envelope, and typed frontend API client generated from OpenAPI schema so mismatches fail the build | Phase 1, Phase 13 |
+| `R-06` | **Token theft / session hijacking / CSRF** | Security | Low–Med | Critical | Store access + refresh tokens in `httpOnly`, `Secure`, `SameSite=Lax` cookies; same-origin `/api` proxy; rotate refresh tokens with family reuse detection; check `Origin`/`Referer` | Phase 4, Phase 15 |
+| `R-07` | **XSS via user-authored markdown or avatars** | Security | Medium | High | Sanitize all rendered markdown; validate image magic bytes/MIME, re-encode, and strip EXIF metadata on uploads; enforce CSP headers | Phase 5, Phase 6, Phase 15 |
+| `R-08` | **Unverified or spam accounts flooding projects** | Abuse | Medium | Medium | Require verified email before applying or publishing; rate-limit auth, applications, content creation, and verification resends; provide reporting & admin deactivation | Phase 4, Phase 8, Phase 11 |
+| `R-09` | **Free hosting limits / cold starts during demos** | Operations | Medium | Medium | Keep landing JS under budget (~250 KB gzip), use connection pooling, and monitor readiness endpoints; upgrade/warm backend ahead of live demos | Phase 13, Phase 16 |
+| `R-10` | **Insufficient/noisy data for future Phase 18 ML** | Data / ML | High | Medium | Silently capture structured `interaction_events` from Phase 7 onward off the critical path; label seeded/synthetic evaluation results honestly in Phase 18 | Phase 7, Phase 18 |
+| `R-11` | **Developer burnout on solo multi-month scope** | Schedule | Medium | High | Deliver thin vertical slices (backend + matching UI + tests) phase by phase; maintain strict phase boundaries and regular commits | All phases |
